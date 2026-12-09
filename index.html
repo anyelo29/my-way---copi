@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Esta noche</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Limelight&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  
+  <style>
+/* ===== Estilos generales: paleta dorada y vino, estilo show clásico =====
+   --energia (0 a 1) la actualiza JavaScript según el volumen de la música */
+:root {
+  --dorado: #f2c14e;
+  --dorado-oscuro: #a8791c;
+  --vino: #7a0e1e;
+  --crema: #f6e7c8;
+  --fuente-titulo: 'Limelight', cursive;
+  --fuente-texto: 'Playfair Display', serif;
+  --energia: 0;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  overflow: hidden;
+  color: var(--crema);
+  font-family: var(--fuente-texto);
+  background: radial-gradient(ellipse at 50% 30%, #3a1d12, #120806 70%);
+}
+
+/* Pequeño salto de la cámara en los golpes fuertes */
+body.golpe .escenario { animation: sacudir .2s; }
+@keyframes sacudir {
+  40% { transform: scale(1.015); }
+}
+
+.pagina {
+  position: relative;
+  z-index: 1;
+  height: 100vh;
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 14px 12px;
+  gap: 8px;
+}
+
+/* ===== Cabecera ===== */
+.cabecera { text-align: center; }
+.cabecera__titulo {
+  font-family: var(--fuente-titulo);
+  font-weight: normal;
+  font-size: clamp(1.5rem, 5vw, 2.2rem);
+  color: var(--dorado);
+  text-shadow: 0 0 calc(6px + var(--energia) * 18px) var(--dorado);
+}
+.cabecera__artista { letter-spacing: 3px; text-transform: uppercase; font-size: .75rem; opacity: .8; }
+.cabecera__dedicatoria { font-style: italic; opacity: .9; }
+
+</style>
+  
+  <style>
+/* ===== Efecto de película antigua (encima de todo) ===== */
+.pelicula { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+
+/* Grano: puntitos que se mueven rápido */
+.pelicula__grano {
+  position: absolute;
+  inset: -50%;
+  opacity: .13;
+  background-image:
+    radial-gradient(circle, #fff 0.6px, transparent 1px),
+    radial-gradient(circle, #000 0.6px, transparent 1px);
+  background-size: 3px 3px, 5px 5px;
+  animation: grano .4s steps(4) infinite;
+}
+@keyframes grano {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(-3%, 2%); }
+  50%  { transform: translate(2%, -3%); }
+  75%  { transform: translate(-2%, -1%); }
+}
+
+/* Raya vertical que cruza la película de vez en cuando */
+.pelicula__raya {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 2px;
+  background: #fff6;
+  animation: raya 7s linear infinite;
+}
+@keyframes raya {
+  0%, 70%  { left: 20%; opacity: 0; }
+  72%      { opacity: .7; }
+  80%      { left: 75%; opacity: .5; }
+  82%, 100%{ opacity: 0; }
+}
+
+/* Bordes oscuros y parpadeo suave de proyector */
+.pelicula__vineta {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, #000c 100%);
+  animation: parpadeo .15s infinite alternate;
+}
+@keyframes parpadeo { to { opacity: .85; } }
+
+</style>
+  
+  <style>
+/* ===== Pantalla de inicio con la entrada de teatro ===== */
+.portada {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  padding: 20px;
+  text-align: center;
+  background: radial-gradient(ellipse, #3a1010, #0d0404 75%);
+  cursor: pointer;
+  transition: opacity 1.2s;
+}
+.portada--oculta { opacity: 0; pointer-events: none; }
+
+.entrada {
+  position: relative;
+  padding: 26px 34px;
+  background: linear-gradient(135deg, var(--dorado), #e8a93a);
+  color: #3a0a0a;
+  border-radius: 10px;
+  box-shadow: 0 10px 40px #000a;
+  transform: rotate(-3deg);
+  animation: flotar 2.4s ease-in-out infinite;
+}
+/* Mordidas laterales de la entrada */
+.entrada::before, .entrada::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: #1a0606;
+  transform: translateY(-50%);
+}
+.entrada::before { left: -13px; }
+.entrada::after  { right: -13px; }
+
+.entrada__chico { display: block; font-size: .7rem; letter-spacing: 3px; font-weight: 700; }
+.entrada__titulo {
+  font-family: var(--fuente-titulo);
+  font-weight: normal;
+  font-size: clamp(2.2rem, 9vw, 3.6rem);
+  margin: 8px 0;
+}
+.entrada__cancion { font-style: italic; font-size: 1.2rem; margin-bottom: 8px; }
+
+.portada__mensaje { opacity: .85; font-style: italic; }
+
+@keyframes flotar {
+  50% { transform: rotate(2deg) translateY(-8px) scale(1.04); }
+}
+
+</style>
+  
+  <style>
+/* ===== El escenario ===== */
+.escenario {
+  position: relative;
+  width: 100%;
+  height: clamp(230px, 42vh, 340px);
+  flex-shrink: 0;
+  border-radius: 14px 14px 4px 4px;
+  overflow: hidden;
+  background: linear-gradient(#1b0d0a, #2a120c);
+  border: 3px solid var(--dorado-oscuro);
+  box-shadow: 0 0 30px #000, inset 0 0 40px #000;
+}
+
+/* Bombillos alrededor, como un letrero de teatro */
+.escenario__bombillos {
+  position: absolute;
+  top: 6px; left: 0; right: 0;
+  z-index: 6;
+  display: flex;
+  justify-content: space-around;
+}
+.bombillo {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--dorado);
+  box-shadow: 0 0 8px var(--dorado);
+  animation: bombillo 1s steps(1) infinite;
+  animation-delay: calc(var(--i) * -0.5s);
+}
+@keyframes bombillo { 50% { background: #5a3a10; box-shadow: none; } }
+/* En los golpes todos se encienden */
+body.golpe .bombillo { background: #fff6c0; box-shadow: 0 0 14px #fff6c0; }
+
+/* Zona donde se dibujan las escenas */
+.escenario__fondo { position: absolute; inset: 0; z-index: 1; }
+
+/* Foco de luz que se intensifica con la música */
+.escenario__foco {
+  position: absolute;
+  z-index: 2;
+  top: -10%;
+  left: 50%;
+  width: 70%;
+  height: 120%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 85%, #fff3c4 0%, transparent 45%),
+              linear-gradient(transparent, #fff3c41a);
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+  opacity: calc(.35 + var(--energia) * .65);
+  mix-blend-mode: screen;
+  animation: foco 6s ease-in-out infinite alternate;
+}
+@keyframes foco { from { transform: translateX(-56%); } to { transform: translateX(-44%); } }
+
+/* Piso de madera */
+.escenario__piso {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 16%;
+  z-index: 3;
+  background: repeating-linear-gradient(90deg, #4a2312 0 30px, #3a1a0c 30px 32px);
+  border-top: 3px solid var(--dorado-oscuro);
+}
+
+/* ===== Cantante ===== */
+.cantante {
+  position: absolute;
+  z-index: 4;
+  bottom: 9%;
+  left: 50%;
+  height: 62%;
+  transform: translateX(-50%);
+  fill: #0b0503;
+  filter: drop-shadow(0 0 6px #fff3c466);
+}
+.cantante__cuerpo { transform-origin: 57px 196px; }
+.sonando .cantante__cuerpo { animation: balanceo 2.2s ease-in-out infinite alternate; }
+.sonando .cantante__brazo-libre { transform-origin: 40px 78px; animation: gesto 3s ease-in-out infinite alternate; }
+.sonando .cantante__cabeza { transform-origin: 57px 58px; animation: cabeza 1.6s ease-in-out infinite alternate; }
+
+@keyframes balanceo { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes gesto    { from { transform: rotate(0); }   to { transform: rotate(-55deg); } }
+@keyframes cabeza   { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+
+/* ===== Telones rojos ===== */
+.telon {
+  position: absolute;
+  top: 0; bottom: 0;
+  z-index: 5;
+  width: 22%;
+  background: repeating-linear-gradient(90deg, #8e1325 0 14px, #5e0a17 14px 26px);
+  box-shadow: 0 0 20px #000;
+  transition: width 2.5s cubic-bezier(.6, 0, .3, 1);
+}
+.telon--izq { left: 0;  border-radius: 0 0 60% 0; }
+.telon--der { right: 0; border-radius: 0 0 0 60%; }
+
+/* Cuando la escena es "telon", se cierran */
+.escenario--cerrado .telon { width: 51%; border-radius: 0; }
+
+.telon__cartel {
+  position: absolute;
+  z-index: 6;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  font-family: var(--fuente-titulo);
+  font-size: 3rem;
+  color: var(--dorado);
+  text-shadow: 0 0 20px var(--dorado);
+  transition: transform .8s 2s;
+}
+.escenario--cerrado .telon__cartel { transform: translate(-50%, -50%) scale(1); }
+
+</style>
+  
+  <style>
+/* ===== Escenas que cambian según la letra ===== */
+.escena {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.08);
+  transition: opacity .9s, transform .9s;
+  pointer-events: none;
+}
+.escena--activa { opacity: 1; transform: scale(1); }
+
+/* --- Letrero de neón (inicio y final) --- */
+.cartel-neon {
+  position: absolute;
+  top: 18%; left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.4rem, 5vw, 2.2rem);
+  color: #ffd9e6;
+  text-shadow: 0 0 6px #ff4f8b, 0 0 18px #ff4f8b, 0 0 32px #ff4f8b;
+  animation: neon 3s infinite;
+}
+@keyframes neon { 0%, 18%, 22%, 100% { opacity: 1; } 20% { opacity: .3; } }
+
+/* --- Camino --- */
+.camino__sol {
+  position: absolute;
+  top: 18%; left: 50%;
+  width: 90px; height: 90px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(#ffd86b, #ff7b39);
+  box-shadow: 0 0 60px #ff9b45;
+}
+.camino__montanas {
+  position: absolute;
+  bottom: 42%; left: 0; right: 0;
+  height: 30%;
+  background: #4a1f2e;
+  clip-path: polygon(0 100%, 15% 30%, 30% 80%, 48% 10%, 65% 70%, 82% 25%, 100% 90%, 100% 100%);
+}
+.camino__via {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 44%;
+  background: #2b2b2b;
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  overflow: hidden;
+}
+.camino__lineas {
+  position: absolute;
+  left: 50%; top: -100%;
+  width: 6px; height: 300%;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(var(--dorado) 0 18px, transparent 18px 36px);
+  animation: avanzar .6s linear infinite;
+}
+@keyframes avanzar { to { transform: translate(-50%, 36px); } }
+.camino__auto {
+  position: absolute;
+  bottom: 18%; left: 58%;
+  font-size: 2.4rem;
+  animation: rebote .35s ease-in-out infinite alternate;
+}
+@keyframes rebote { to { transform: translateY(-4px) rotate(-2deg); } }
+
+/* --- Lágrimas / lluvia --- */
+.lluvia__nube {
+  position: absolute;
+  top: 10%; left: 50%;
+  transform: translateX(-50%);
+  font-size: 5rem;
+  filter: grayscale(.6);
+  animation: nube 4s ease-in-out infinite alternate;
+}
+@keyframes nube { to { transform: translateX(-40%); } }
+.lluvia__gota {
+  position: absolute;
+  top: 30%;
+  left: var(--x);
+  font-size: 1.1rem;
+  animation: caer 1.1s linear infinite;
+  animation-delay: var(--d);
+}
+@keyframes caer {
+  from { transform: translateY(0); opacity: 1; }
+  to   { transform: translateY(180px); opacity: 0; }
+}
+
+/* --- Risa --- */
+.risa__cara {
+  position: absolute;
+  top: 22%;
+  left: calc(8% + var(--i) * 19%);
+  font-size: 2.6rem;
+  animation: reir .45s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * .09s);
+}
+@keyframes reir { to { transform: translateY(-18px) rotate(14deg) scale(1.15); } }
+
+/* --- Amor --- */
+.amor__grande {
+  position: absolute;
+  top: 8%; left: 50%;
+  font-size: 4rem;
+  transform: translate(-50%, 0);
+  animation: latir .8s infinite;
+}
+@keyframes latir {
+  0%, 100% { transform: translate(-50%, 0) scale(1); }
+  20%      { transform: translate(-50%, 0) scale(1.25); }
+}
+.amor__orbita {
+  position: absolute;
+  top: 18%; left: 50%;
+  font-size: 1.4rem;
+  animation: orbitar 5s linear infinite;
+  animation-delay: calc(var(--i) * -0.83s);
+}
+@keyframes orbitar {
+  from { transform: rotate(0) translateX(95px) rotate(0); }
+  to   { transform: rotate(360deg) translateX(95px) rotate(-360deg); }
+}
+
+/* --- Amigo / brindis --- */
+.brindis__copa {
+  position: absolute;
+  top: 26%;
+  font-size: 3.6rem;
+}
+.brindis__copa--izq { left: 22%; animation: brindar-izq 1.6s ease-in-out infinite; }
+.brindis__copa--der { right: 22%; animation: brindar-der 1.6s ease-in-out infinite; }
+@keyframes brindar-izq { 50% { transform: translateX(45px) rotate(20deg); } }
+@keyframes brindar-der { 50% { transform: translateX(-45px) rotate(-20deg) scaleX(-1); } 0%, 100% { transform: scaleX(-1); } }
+.brindis__chispa {
+  position: absolute;
+  top: 18%; left: 50%;
+  font-size: 2.4rem;
+  transform: translateX(-50%);
+  animation: chispa 1.6s infinite;
+}
+@keyframes chispa { 0%, 40%, 100% { opacity: 0; } 50% { opacity: 1; transform: translateX(-50%) scale(1.5); } }
+
+/* --- Mapa --- */
+.mapa {
+  position: absolute;
+  top: 16%; left: 50%;
+  width: 78%;
+  transform: translateX(-50%) rotate(-3deg);
+}
+.mapa__papel { fill: #e6d3a3; stroke: #8a6a2a; stroke-width: 3; }
+.mapa__ruta {
+  fill: none;
+  stroke: #7a0e1e;
+  stroke-width: 4;
+  stroke-dasharray: 8 7;
+  stroke-dashoffset: 0;
+  animation: trazar 3s linear infinite;
+}
+@keyframes trazar { from { stroke-dashoffset: 300; } }
+.mapa__x { fill: #7a0e1e; font-size: 22px; font-weight: bold; }
+.mapa__pin {
+  position: absolute;
+  top: 12%; right: 16%;
+  font-size: 2.2rem;
+  animation: rebote .5s ease-in-out infinite alternate;
+}
+
+/* --- Pasos --- */
+.pasos__huella {
+  position: absolute;
+  bottom: calc(22% + var(--i) * 9%);
+  left: calc(12% + var(--i) * 14%);
+  font-size: 1.8rem;
+  transform: rotate(60deg);
+  opacity: 0;
+  animation: pisar 3s infinite;
+  animation-delay: calc(var(--i) * .4s);
+}
+@keyframes pisar { 10%, 60% { opacity: 1; } 80%, 100% { opacity: 0; } }
+
+/* --- Tiempo / reloj --- */
+.reloj {
+  position: absolute;
+  top: 8%; left: 50%;
+  width: 95px; height: 95px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(#f6e7c8 60%, #c9a45a 62%);
+  border: 5px solid var(--dorado-oscuro);
+  box-shadow: 0 0 25px #f2c14e66;
+}
+.reloj__aguja {
+  position: absolute;
+  bottom: 50%; left: 50%;
+  background: #2a120c;
+  border-radius: 3px;
+  transform-origin: bottom center;
+}
+.reloj__aguja--hora { width: 5px; height: 30px; margin-left: -2.5px; animation: girar 12s linear infinite; }
+.reloj__aguja--min  { width: 3px; height: 44px; margin-left: -1.5px; animation: girar 1s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.tiempo__hoja {
+  position: absolute;
+  top: 30%;
+  left: calc(15% + var(--i) * 22%);
+  font-size: 1.8rem;
+  animation: volar-hoja 3s ease-in infinite;
+  animation-delay: calc(var(--i) * .7s);
+}
+@keyframes volar-hoja {
+  from { transform: translate(0, 0) rotate(0); opacity: 1; }
+  to   { transform: translate(60px, -120px) rotate(200deg); opacity: 0; }
+}
+
+/* --- Estrellas / gran final --- */
+.estrellas__rayos {
+  position: absolute;
+  top: 45%; left: 50%;
+  width: 600px; height: 600px;
+  margin: -300px 0 0 -300px;
+  background: repeating-conic-gradient(#f2c14e33 0 10deg, transparent 10deg 20deg);
+  animation: girar 18s linear infinite;
+}
+.estrellas__estrella {
+  position: absolute;
+  left: var(--x); top: var(--y);
+  font-size: 1.4rem;
+  animation: brillar 1.4s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+@keyframes brillar { 50% { transform: scale(1.6) rotate(30deg); opacity: .4; } }
+
+</style>
+  
+  <style>
+/* ===== La banda (instrumentos que saltan con la música) =====
+   JavaScript cambia --salto en cada instrumento */
+.banda {
+  display: flex;
+  justify-content: center;
+  gap: clamp(10px, 4vw, 30px);
+  height: 58px;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+.musico {
+  --salto: 0px;
+  font-size: 2rem;
+  transform: translateY(calc(var(--salto) * -1)) rotate(calc(var(--salto) * .4deg));
+  transition: transform .08s ease-out;
+  filter: sepia(.35) drop-shadow(0 4px 4px #000);
+}
+
+</style>
+  
+  <style>
+/* ===== Letra sincronizada, estilo subtítulos de cine ===== */
+.letra {
+  flex: 1;
+  width: 100%;
+  min-height: 90px;
+  overflow: hidden;
+  position: relative;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+          mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+}
+.letra__lista { list-style: none; text-align: center; transition: transform .5s ease; }
+.letra__linea {
+  padding: 8px 0;
+  font-size: 1rem;
+  font-style: italic;
+  opacity: .3;
+  cursor: pointer;
+  transition: all .35s;
+}
+.letra__linea--activa {
+  opacity: 1;
+  font-size: clamp(1.25rem, 4.5vw, 1.7rem);
+  font-weight: 700;
+  font-style: normal;
+  color: var(--dorado);
+  text-shadow: 0 0 calc(6px + var(--energia) * 16px) #f2c14e99, 0 2px 4px #000;
+  animation: entrar-linea .5s ease;
+}
+@keyframes entrar-linea {
+  from { opacity: 0; letter-spacing: 6px; }
+  to   { opacity: 1; letter-spacing: 0; }
+}
+
+</style>
+  
+  <style>
+/* ===== Controles de la música ===== */
+.reproductor {
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.reproductor__boton {
+  width: 44px; height: 44px;
+  border: 2px solid var(--dorado);
+  border-radius: 50%;
+  background: #0006;
+  color: var(--dorado);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.reproductor__barra { flex: 1; accent-color: var(--dorado); }
+.reproductor__tiempo { min-width: 40px; font-size: .8rem; opacity: .8; }
+
+</style>
+  
+  <style>
+/* ===== Notas musicales que salen en los golpes ===== */
+.particula {
+  position: fixed;
+  bottom: -40px;
+  z-index: 0;
+  pointer-events: none;
+  color: var(--dorado);
+  text-shadow: 0 0 8px var(--dorado);
+  animation: subir linear forwards;
+}
+@keyframes subir {
+  to { transform: translateY(-110vh) rotate(var(--giro, 180deg)); opacity: 0; }
+}
+
+</style>
+  
+</head>
+<body>
+  
+  <!-- Capa encima de todo que imita una película antigua: grano, rayas y bordes oscuros -->
+<div class="pelicula" aria-hidden="true">
+  <div class="pelicula__grano"></div>
+  <div class="pelicula__raya"></div>
+  <div class="pelicula__vineta"></div>
+</div>
+  <!-- Pantalla inicial con una entrada de teatro (el navegador necesita un toque para el audio) -->
+<div id="portada" class="portada">
+  <div class="entrada">
+    <span class="entrada__chico">★ ★ ★ ADMIT ONE ★ ★ ★</span>
+    <h1 class="entrada__titulo">Esta noche</h1>
+    
+    <span class="entrada__chico">EN VIVO · UNA SOLA FUNCIÓN</span>
+  </div>
+  <p class="portada__mensaje">Toca la entrada para que empiece el show 🎟️</p>
+</div>
+
+  <main class="pagina">
+    
+    <!-- El escenario: bombillos, telones, foco, la escena del momento y el cantante -->
+<section id="escenario" class="escenario">
+  <div class="escenario__bombillos">
+    <span class="bombillo" style="--i: 0"></span><span class="bombillo" style="--i: 1"></span><span class="bombillo" style="--i: 2"></span><span class="bombillo" style="--i: 3"></span><span class="bombillo" style="--i: 4"></span><span class="bombillo" style="--i: 5"></span><span class="bombillo" style="--i: 6"></span><span class="bombillo" style="--i: 7"></span><span class="bombillo" style="--i: 8"></span><span class="bombillo" style="--i: 9"></span><span class="bombillo" style="--i: 10"></span><span class="bombillo" style="--i: 11"></span><span class="bombillo" style="--i: 12"></span><span class="bombillo" style="--i: 13"></span><span class="bombillo" style="--i: 14"></span><span class="bombillo" style="--i: 15"></span><span class="bombillo" style="--i: 16"></span><span class="bombillo" style="--i: 17"></span>
+  </div>
+
+  <div class="escenario__fondo">
+    <!-- Cada escena es un dibujo animado. JavaScript muestra la que corresponde
+     según la línea de la letra. Para agregar una: crea un div con data-escena
+     y agrega sus palabras en config.py → ESCENAS -->
+
+<div class="escena escena--activa" data-escena="inicio">
+  <div class="cartel-neon">♪ ON STAGE ♪</div>
+</div>
+
+<div class="escena" data-escena="camino">
+  <div class="camino__sol"></div>
+  <div class="camino__montanas"></div>
+  <div class="camino__via"><div class="camino__lineas"></div></div>
+  <div class="camino__auto">🚗</div>
+</div>
+
+<div class="escena" data-escena="lagrimas">
+  <div class="lluvia__nube">☁️</div>
+  
+  <span class="lluvia__gota" style="--x: 0%; --d: 0.0s">💧</span>
+  
+  <span class="lluvia__gota" style="--x: 37%; --d: 0.23s">💧</span>
+  
+  <span class="lluvia__gota" style="--x: 74%; --d: 0.46s">💧</span>
+  
+  <span class="lluvia__gota" style="--x: 11%; --d: 0.6900000000000001s">💧</span>
+  
+  <span class="lluvia__gota" style="--x: 48%; --d: 0.92s">💧</span>
+  
+  <span class="lluvia__gota" style="--x: 85%; --d: 0.0s">💧</span>
+  
+  <span class="lluvia__gota" style="--x: 22%; --d: 0.23s">💧</span>
+  
+  <span class="lluvia__gota" style="--x: 59%; --d: 0.46s">💧</span>
+  
+  <span class="lluvia__gota" style="--x: 96%; --d: 0.6900000000000001s">💧</span>
+  
+  <span class="lluvia__gota" style="--x: 33%; --d: 0.92s">💧</span>
+  
+  <span class="lluvia__gota" style="--x: 70%; --d: 0.0s">💧</span>
+  
+  <span class="lluvia__gota" style="--x: 7%; --d: 0.23s">💧</span>
+  
+  <span class="lluvia__gota" style="--x: 44%; --d: 0.46s">💧</span>
+  
+  <span class="lluvia__gota" style="--x: 81%; --d: 0.6900000000000001s">💧</span>
+  
+  <span class="lluvia__gota" style="--x: 18%; --d: 0.92s">💧</span>
+  
+  <span class="lluvia__gota" style="--x: 55%; --d: 0.0s">💧</span>
+  
+</div>
+
+<div class="escena" data-escena="risa">
+  
+  <span class="risa__cara" style="--i: 0">😂</span>
+  
+  <span class="risa__cara" style="--i: 1">😄</span>
+  
+  <span class="risa__cara" style="--i: 2">🤣</span>
+  
+  <span class="risa__cara" style="--i: 3">😆</span>
+  
+  <span class="risa__cara" style="--i: 4">😁</span>
+  
+</div>
+
+<div class="escena" data-escena="amor">
+  <span class="amor__grande">❤️</span>
+  
+  <span class="amor__orbita" style="--i: 0">💕</span>
+  
+  <span class="amor__orbita" style="--i: 1">💕</span>
+  
+  <span class="amor__orbita" style="--i: 2">💕</span>
+  
+  <span class="amor__orbita" style="--i: 3">💕</span>
+  
+  <span class="amor__orbita" style="--i: 4">💕</span>
+  
+  <span class="amor__orbita" style="--i: 5">💕</span>
+  
+</div>
+
+<div class="escena" data-escena="amigo">
+  <span class="brindis__copa brindis__copa--izq">🥃</span>
+  <span class="brindis__copa brindis__copa--der">🥃</span>
+  <span class="brindis__chispa">✨</span>
+</div>
+
+<div class="escena" data-escena="mapa">
+  <svg class="mapa" viewBox="0 0 300 160">
+    <rect x="5" y="5" width="290" height="150" rx="6" class="mapa__papel"/>
+    <path d="M30 130 C 80 40, 120 150, 170 80 S 250 40, 270 30" class="mapa__ruta"/>
+    <text x="22" y="140" class="mapa__x">✕</text>
+  </svg>
+  <span class="mapa__pin">📍</span>
+</div>
+
+<div class="escena" data-escena="pasos">
+  
+  <span class="pasos__huella" style="--i: 0">👣</span>
+  
+  <span class="pasos__huella" style="--i: 1">👣</span>
+  
+  <span class="pasos__huella" style="--i: 2">👣</span>
+  
+  <span class="pasos__huella" style="--i: 3">👣</span>
+  
+  <span class="pasos__huella" style="--i: 4">👣</span>
+  
+  <span class="pasos__huella" style="--i: 5">👣</span>
+  
+</div>
+
+<div class="escena" data-escena="tiempo">
+  <div class="reloj">
+    <div class="reloj__aguja reloj__aguja--hora"></div>
+    <div class="reloj__aguja reloj__aguja--min"></div>
+  </div>
+  
+  <span class="tiempo__hoja" style="--i: 0">📅</span>
+  
+  <span class="tiempo__hoja" style="--i: 1">📅</span>
+  
+  <span class="tiempo__hoja" style="--i: 2">📅</span>
+  
+  <span class="tiempo__hoja" style="--i: 3">📅</span>
+  
+</div>
+
+<div class="escena" data-escena="estrellas">
+  <div class="estrellas__rayos"></div>
+  
+  <span class="estrellas__estrella" style="--x: 0%; --y: 0%; --d: 0.0s">⭐</span>
+  
+  <span class="estrellas__estrella" style="--x: 29%; --y: 47%; --d: 0.2s">⭐</span>
+  
+  <span class="estrellas__estrella" style="--x: 58%; --y: 24%; --d: 0.4s">⭐</span>
+  
+  <span class="estrellas__estrella" style="--x: 87%; --y: 1%; --d: 0.6000000000000001s">⭐</span>
+  
+  <span class="estrellas__estrella" style="--x: 16%; --y: 48%; --d: 0.8s">⭐</span>
+  
+  <span class="estrellas__estrella" style="--x: 45%; --y: 25%; --d: 1.0s">⭐</span>
+  
+  <span class="estrellas__estrella" style="--x: 74%; --y: 2%; --d: 1.2000000000000002s">⭐</span>
+  
+  <span class="estrellas__estrella" style="--x: 3%; --y: 49%; --d: 1.4000000000000001s">⭐</span>
+  
+  <span class="estrellas__estrella" style="--x: 32%; --y: 26%; --d: 1.6s">⭐</span>
+  
+  <span class="estrellas__estrella" style="--x: 61%; --y: 3%; --d: 1.8s">⭐</span>
+  
+</div>
+
+<div class="escena" data-escena="telon">
+  <div class="cartel-neon">THE END</div>
+</div>
+  </div>
+
+  <div class="escenario__foco"></div>
+
+  <!-- Silueta de cantante clásico con sombrero y micrófono de pie -->
+<svg id="cantante" class="cantante" viewBox="0 0 120 200" aria-hidden="true">
+  <!-- micrófono de pie -->
+  <g class="cantante__micro">
+    <rect x="86" y="70" width="3" height="128" rx="1.5"/>
+    <ellipse cx="87.5" cy="198" rx="16" ry="3"/>
+    <rect x="82" y="56" width="11" height="18" rx="5.5"/>
+  </g>
+  <g class="cantante__cuerpo">
+    <!-- piernas -->
+    <path d="M44 128 L40 196 L52 196 L57 140 L62 196 L74 196 L70 128 Z"/>
+    <!-- saco -->
+    <path d="M36 70 Q57 58 78 70 L82 132 L32 132 Z"/>
+    <!-- brazo hacia el micrófono -->
+    <path class="cantante__brazo" d="M74 74 Q88 84 84 66 L90 64 Q96 92 72 92 Z"/>
+    <!-- brazo libre -->
+    <path class="cantante__brazo-libre" d="M38 74 Q22 100 30 120 L37 118 Q32 100 44 82 Z"/>
+    <!-- cabeza -->
+    <g class="cantante__cabeza">
+      <ellipse cx="57" cy="46" rx="11" ry="13"/>
+      <!-- sombrero -->
+      <ellipse cx="57" cy="36" rx="19" ry="4"/>
+      <path d="M45 36 Q46 20 57 21 Q68 20 69 36 Z"/>
+    </g>
+  </g>
+</svg>
+
+  <div class="escenario__piso"></div>
+  <div class="telon telon--izq"></div>
+  <div class="telon telon--der"></div>
+  <div class="telon__cartel">FIN</div>
+</section>
+    <section id="letra" class="letra">
+  <ul id="lista-letra" class="letra__lista"></ul>
+</section>
+    <!-- La banda: cada instrumento salta con una parte del sonido
+     data-banda = "graves" | "medios" | "agudos" -->
+<section class="banda">
+  
+  <span class="musico" data-banda="medios" style="--retraso: 0.0s">🎺</span>
+  
+  <span class="musico" data-banda="medios" style="--retraso: 0.1s">🎷</span>
+  
+  <span class="musico" data-banda="agudos" style="--retraso: 0.2s">🎹</span>
+  
+  <span class="musico" data-banda="agudos" style="--retraso: 0.30000000000000004s">🎻</span>
+  
+  <span class="musico" data-banda="graves" style="--retraso: 0.4s">🥁</span>
+  
+  <span class="musico" data-banda="graves" style="--retraso: 0.5s">🎸</span>
+  
+</section>
+    <div class="reproductor">
+  <button id="boton-play" class="reproductor__boton">⏸</button>
+  <span id="tiempo-actual" class="reproductor__tiempo">0:00</span>
+  <input id="barra" class="reproductor__barra" type="range" min="0" value="0" step="0.1">
+  <span id="tiempo-total" class="reproductor__tiempo">0:00</span>
+</div>
+  </main>
+
+  <audio id="audio" src="cancion.mp3" preload="auto"></audio>
+
+  <!-- Datos que viajan de Python a JavaScript -->
+  <script id="datos-letra" type="application/json">[{"escena": null, "t": 0.0, "texto": "\u266a \u266a \u266a"}, {"escena": null, "t": 4.0, "texto": "Pega aqu\u00ed la letra real con sus tiempos"}, {"escena": null, "t": 8.0, "texto": "Las escenas salen solas seg\u00fan las palabras"}, {"escena": "camino", "t": 12.0, "texto": "o puedes forzar una escena con llaves"}, {"escena": "lagrimas", "t": 16.0, "texto": "como esta, que muestra lluvia"}, {"escena": "amor", "t": 20.0, "texto": "y esta, corazones"}, {"escena": "tiempo", "t": 24.0, "texto": "un reloj que gira"}, {"escena": "pasos", "t": 28.0, "texto": "huellas que caminan"}, {"escena": "mapa", "t": 32.0, "texto": "un mapa con su ruta"}, {"escena": "risa", "t": 36.0, "texto": "risas"}, {"escena": "amigo", "t": 40.0, "texto": "un brindis"}, {"escena": "estrellas", "t": 44.0, "texto": "el gran final de pie"}, {"escena": "telon", "t": 48.0, "texto": "y se cierra el tel\u00f3n"}]</script>
+  <script id="datos-escenas" type="application/json">{"amigo": ["friend", "friends", "amigo", "amigos"], "amor": ["love", "loved", "heart", "amor", "ame", "corazon"], "camino": ["way", "highway", "road", "travelled", "camino", "carretera", "manera"], "estrellas": ["stood", "tall", "proud", "man", "hombre", "orgullo", "firme"], "lagrimas": ["cried", "cry", "tears", "llore", "llorar", "lagrimas"], "mapa": ["planned", "chart", "course", "plan", "planee", "mapa", "rumbo"], "pasos": ["step", "steps", "paso", "pasos"], "risa": ["laughed", "laugh", "smile", "rei", "reir", "risa"], "telon": ["curtain", "end", "final", "telon", "fin"], "tiempo": ["time", "times", "years", "regrets", "tiempo", "anos", "reloj"]}</script>
+
+
+  <script>
+(() => {
+// ===== utilidades.js =====
+// Funciones pequeñas que se usan en varios archivos.
+
+/** Convierte segundos en texto "m:ss". Ej: 83 -> "1:23" */
+function formatearTiempo(segundos) {
+  const minutos = Math.floor(segundos / 60);
+  const resto = String(Math.floor(segundos % 60)).padStart(2, '0');
+  return `${minutos}:${resto}`;
+}
+
+/** Lee el JSON que Python dejó en el HTML. */
+function leerDatos(id) {
+  return JSON.parse(document.getElementById(id).textContent);
+}
+
+/** Elige un elemento al azar de una lista. */
+function alAzar(lista) {
+  return lista[Math.floor(Math.random() * lista.length)];
+}
+
+// ===== portada.js =====
+// Pantalla inicial con el sobre.
+
+/** Al tocar la portada, la oculta y ejecuta alAbrir(). */
+function iniciarPortada(alAbrir) {
+  const portada = document.getElementById('portada');
+
+  portada.addEventListener('click', () => {
+    portada.classList.add('portada--oculta');
+    setTimeout(() => portada.remove(), 1000);
+    alAbrir();
+  }, { once: true });
+}
+
+// ===== reproductor.js =====
+// Controles de la música: play/pausa, barra y tiempos.
+
+function iniciarReproductor(audio) {
+  const boton = document.getElementById('boton-play');
+  const barra = document.getElementById('barra');
+  const tiempoActual = document.getElementById('tiempo-actual');
+  const tiempoTotal = document.getElementById('tiempo-total');
+
+  function mostrarDuracion() {
+    if (!isFinite(audio.duration)) return;
+    barra.max = audio.duration;
+    tiempoTotal.textContent = formatearTiempo(audio.duration);
+  }
+  audio.addEventListener('loadedmetadata', mostrarDuracion);
+  audio.addEventListener('durationchange', mostrarDuracion);
+  mostrarDuracion(); // por si la canción ya cargó antes que este archivo
+
+  audio.addEventListener('timeupdate', () => {
+    barra.value = audio.currentTime;
+    tiempoActual.textContent = formatearTiempo(audio.currentTime);
+  });
+
+  audio.addEventListener('play', () => (boton.textContent = '⏸'));
+  audio.addEventListener('pause', () => (boton.textContent = '▶'));
+
+  boton.addEventListener('click', () => (audio.paused ? audio.play() : audio.pause()));
+  barra.addEventListener('input', () => (audio.currentTime = barra.value));
+}
+
+// ===== letra.js =====
+// Muestra la letra y resalta la línea que suena.
+
+/** Crea un <li> por cada línea de la letra. */
+function pintarLetra(lista, letra, audio) {
+  letra.forEach((linea) => {
+    const li = document.createElement('li');
+    li.className = 'letra__linea';
+    li.textContent = linea.texto || '♪';
+    // Al tocar una línea, la canción salta a ese momento
+    li.addEventListener('click', () => {
+      audio.currentTime = linea.t;
+      audio.play();
+    });
+    lista.appendChild(li);
+  });
+}
+
+/** Devuelve el índice de la línea que corresponde al tiempo actual. */
+function buscarLineaActual(letra, tiempo) {
+  let indice = -1;
+  for (let i = 0; i < letra.length; i++) {
+    if (letra[i].t <= tiempo) indice = i;
+    else break;
+  }
+  return indice;
+}
+
+/** Mueve la lista para que la línea activa quede en el centro. */
+function centrarLinea(contenedor, lista, li) {
+  const desplazamiento = li.offsetTop - contenedor.clientHeight / 2 + li.clientHeight / 2;
+  lista.style.transform = `translateY(${-desplazamiento}px)`;
+}
+
+/** alCambiar(linea) se llama cada vez que cambia la línea activa. */
+function iniciarLetra(audio, letra, alCambiar = () => {}) {
+  const contenedor = document.getElementById('letra');
+  const lista = document.getElementById('lista-letra');
+  let lineaActual = -1;
+
+  pintarLetra(lista, letra, audio);
+
+  audio.addEventListener('timeupdate', () => {
+    const nueva = buscarLineaActual(letra, audio.currentTime);
+    if (nueva === lineaActual) return;
+
+    lista.children[lineaActual]?.classList.remove('letra__linea--activa');
+    lineaActual = nueva;
+    alCambiar(letra[nueva]);
+
+    const li = lista.children[nueva];
+    if (li) {
+      li.classList.add('letra__linea--activa');
+      centrarLinea(contenedor, lista, li);
+    }
+  });
+}
+
+// ===== escenas.js =====
+// Cambia la escena del escenario según lo que dice la línea de la letra.
+
+/** Quita tildes y pasa a minúsculas: "Telón" -> "telon" */
+function normalizar(texto) {
+  return texto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+}
+
+/** Busca la primera escena cuyas palabras aparezcan en la línea. */
+function buscarEscena(linea, escenas) {
+  if (linea.escena) return linea.escena;           // forzada con {nombre} en el .lrc
+
+  const palabras = normalizar(linea.texto).split(/[^a-zñ]+/);
+  for (const [nombre, claves] of Object.entries(escenas)) {
+    if (claves.some((clave) => palabras.includes(clave))) return nombre;
+  }
+  return null;                                     // sin coincidencia: se queda la actual
+}
+
+function crearEscenas(escenas) {
+  const escenario = document.getElementById('escenario');
+  const todas = [...document.querySelectorAll('.escena')];
+  let actual = 'inicio';
+
+  function mostrar(nombre) {
+    if (nombre === actual) return;
+    if (!todas.some((e) => e.dataset.escena === nombre)) return;
+
+    actual = nombre;
+    todas.forEach((e) => e.classList.toggle('escena--activa', e.dataset.escena === nombre));
+    escenario.classList.toggle('escenario--cerrado', nombre === 'telon');
+  }
+
+  /** Se llama cada vez que cambia la línea de la letra. */
+  function alCambiarLinea(linea) {
+    if (!linea) return;
+    const nombre = buscarEscena(linea, escenas);
+    if (nombre) mostrar(nombre);
+  }
+
+  return { alCambiarLinea, mostrar };
+}
+
+// ===== analizador.js =====
+// Analiza el sonido en tiempo real con la Web Audio API.
+// Da la energía de los graves, medios y agudos (de 0 a 1) y detecta golpes.
+
+function crearAnalizador(audio) {
+  const contexto = new (window.AudioContext || window.webkitAudioContext)();
+  const fuente = contexto.createMediaElementSource(audio);
+  const analizador = contexto.createAnalyser();
+  analizador.fftSize = 256;
+  analizador.smoothingTimeConstant = 0.8;
+
+  fuente.connect(analizador);
+  analizador.connect(contexto.destination);
+
+  const frecuencias = new Uint8Array(analizador.frequencyBinCount);
+  let promedioGraves = 0;
+
+  /** Promedio (0 a 1) de un rango de frecuencias. */
+  function promedio(desde, hasta) {
+    let suma = 0;
+    for (let i = desde; i < hasta; i++) suma += frecuencias[i];
+    return suma / (hasta - desde) / 255;
+  }
+
+  /** Llama a esto en cada cuadro de animación. */
+  function leer() {
+    analizador.getByteFrequencyData(frecuencias);
+    const graves = promedio(0, 8);
+    const medios = promedio(8, 40);
+    const agudos = promedio(40, 100);
+
+    // Hay "golpe" si los graves suben mucho sobre su promedio reciente
+    const golpe = graves > 0.45 && graves > promedioGraves * 1.2;
+    promedioGraves = promedioGraves * 0.9 + graves * 0.1;
+
+    return {
+      graves, medios, agudos, golpe,
+      energia: (graves + medios + agudos) / 3,
+      frecuencias,
+    };
+  }
+
+  return { contexto, leer };
+}
+
+// ===== banda.js =====
+// Hace saltar cada instrumento según su parte del sonido (graves, medios o agudos).
+
+function crearBanda() {
+  const musicos = [...document.querySelectorAll('.musico')];
+
+  function actualizar(datos) {
+    musicos.forEach((musico) => {
+      const valor = datos[musico.dataset.banda] || 0;
+      const salto = Math.max(0, valor - 0.25) * 45;   // ignora sonidos bajitos
+      musico.style.setProperty('--salto', `${salto}px`);
+    });
+  }
+
+  return { actualizar };
+}
+
+// ===== efectos.js =====
+// Notas musicales doradas que salen cuando hay golpes en la música.
+
+const FIGURAS = ['♪', '♫', '♩', '♬', '★'];
+let ultimoDisparo = 0;
+
+function crearParticula() {
+  const p = document.createElement('div');
+  p.className = 'particula';
+  p.textContent = alAzar(FIGURAS);
+  p.style.left = Math.random() * 100 + 'vw';
+  p.style.fontSize = 18 + Math.random() * 24 + 'px';
+  p.style.animationDuration = 4 + Math.random() * 4 + 's';
+  p.style.setProperty('--giro', (Math.random() * 360 - 180) + 'deg');
+
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 8000);
+}
+
+/** Lanza notas en cada golpe (máximo cada 250 ms). */
+function lanzarParticulas(datos) {
+  const ahora = performance.now();
+  if (datos.golpe && ahora - ultimoDisparo > 250) {
+    ultimoDisparo = ahora;
+    crearParticula();
+    crearParticula();
+  }
+}
+
+// ===== animacion.js =====
+// Bucle principal de animación: lee el sonido y actualiza todo en cada cuadro.
+
+
+
+function iniciarAnimacion(audio) {
+  const analizador = crearAnalizador(audio);
+  const banda = crearBanda();
+  const raiz = document.documentElement;
+
+  audio.addEventListener('play', () => {
+    analizador.contexto.resume();
+    document.body.classList.add('sonando');
+  });
+  audio.addEventListener('pause', () => document.body.classList.remove('sonando'));
+
+  function cuadro() {
+    const datos = analizador.leer();
+    raiz.style.setProperty('--energia', datos.energia.toFixed(3));
+
+    if (datos.golpe) {
+      document.body.classList.remove('golpe');
+      void document.body.offsetWidth; // reinicia la animación de golpe
+      document.body.classList.add('golpe');
+    }
+
+    banda.actualizar(datos);
+    lanzarParticulas(datos);
+    requestAnimationFrame(cuadro);
+  }
+
+  cuadro();
+}
+
+// ===== main.js =====
+// Archivo principal: une todas las partes.
+
+
+
+
+
+
+const audio = document.getElementById('audio');
+const letra = leerDatos('datos-letra');
+const escenas = crearEscenas(leerDatos('datos-escenas'));
+
+iniciarReproductor(audio);
+iniciarLetra(audio, letra, escenas.alCambiarLinea);
+
+iniciarPortada(() => {
+  // El análisis de audio solo puede empezar después de un toque del usuario
+  iniciarAnimacion(audio);
+  audio.play();
+});
+
+})();
+</script>
+</body>
+</html>
